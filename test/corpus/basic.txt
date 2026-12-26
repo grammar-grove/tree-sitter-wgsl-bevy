@@ -79,7 +79,8 @@ struct FragmentInput {
         (identifier))
       (variable_identifier_declaration
         (identifier)
-        (type_declaration)))
+        (type_declaration
+          (identifier))))
     (struct_member
       (attribute
         (identifier)
@@ -87,7 +88,9 @@ struct FragmentInput {
       (variable_identifier_declaration
         (identifier)
         (type_declaration
-          (type_declaration))))
+          (identifier)
+          (template_list
+            (identifier)))))
     (preproc_import
       (import_path
         (identifier)
@@ -119,7 +122,8 @@ struct FragmentInput {
           (identifier))
         (variable_identifier_declaration
           (identifier)
-          (type_declaration)))
+          (type_declaration
+            (identifier))))
       (struct_member
         (attribute
           (identifier)
@@ -127,7 +131,9 @@ struct FragmentInput {
         (variable_identifier_declaration
           (identifier)
           (type_declaration
-            (type_declaration))))
+            (identifier)
+            (template_list
+              (identifier)))))
       (preproc_import
         (import_path
           (identifier)
@@ -165,16 +171,21 @@ fn fragment(in: FragmentInput) -> @location(0) vec4<f32> {
     (function_return_type_declaration
       (attribute
         (identifier)
-        (int_literal))
+        (const_literal
+          (int_literal)))
       (type_declaration
-        (type_declaration)))
+        (identifier)
+        (template_list
+          (identifier))))
     (compound_statement
       (variable_statement
         (variable_declaration
           (variable_identifier_declaration
             (identifier)
             (type_declaration
-              (type_declaration))))
+              (identifier)
+              (template_list
+                (identifier)))))
         (composite_value_decomposition_expression
           (identifier)
           (identifier)))
@@ -212,13 +223,16 @@ struct FragmentInput {
       (struct_member
         (variable_identifier_declaration
           (identifier)
-          (type_declaration)))
+          (type_declaration
+            (identifier))))
       (preproc_else
         (struct_member
           (variable_identifier_declaration
             (identifier)
             (type_declaration
-              (type_declaration))))))))
+              (identifier)
+              (template_list
+                (identifier)))))))))
 
 ================================================================================
 #define_import_path

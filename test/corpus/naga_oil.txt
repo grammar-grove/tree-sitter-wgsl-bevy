@@ -1,0 +1,263 @@
+================================================================================
+Braced imports
+================================================================================
+
+#import bevy_pbr::{
+    pbr_fragment::pbr_input_from_standard_material,
+    pbr_functions::{alpha_discard, apply_pbr_lighting as light},
+    mesh_view_bindings as view_bindings,
+}
+#import "shaders/util.wgsl"::make_polka, bevy_pbr::forward_io
+#import a::b::{c, d} // trailing comment
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (preproc_import
+    (import_path
+      (identifier)
+      (import_list
+        (import_path
+          (identifier)
+          (identifier))
+        (import_path
+          (identifier)
+          (import_list
+            (import_path
+              (identifier))
+            (import_path
+              (identifier))
+            (alias
+              (identifier))))
+        (import_path
+          (identifier))
+        (alias
+          (identifier)))))
+  (preproc_import
+    (import_path
+      (string_literal)
+      (identifier))
+    (import_path
+      (identifier)
+      (identifier)))
+  (preproc_import
+    (import_path
+      (identifier)
+      (identifier)
+      (import_list
+        (import_path
+          (identifier))
+        (import_path
+          (identifier))))
+    (line_comment)))
+
+================================================================================
+Else ifdef, if and enable after imports
+================================================================================
+
+#define_import_path a::b
+enable f16;
+
+#ifdef A
+const X: u32 = 1u;
+#else ifdef B
+const X: u32 = 2u;
+#else ifndef C
+const X: u32 = 3u;
+#else if D > 1 // why
+const X: u32 = 4u;
+#else
+const X: u32 = 5u;
+#endif
+
+#if AVAILABLE_STORAGE_BUFFER_BINDINGS >= 6
+var<private> y: f32;
+#endif
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (define_import_path
+    (import_path
+      (identifier)
+      (identifier)))
+  (enable_directive
+    (identifier))
+  (preproc_ifdef
+    (identifier)
+    (global_constant_declaration
+      (variable_identifier_declaration
+        (identifier)
+        (type_declaration
+          (identifier)))
+      (const_literal
+        (int_literal)))
+    (preproc_elifdef
+      (identifier)
+      (global_constant_declaration
+        (variable_identifier_declaration
+          (identifier)
+          (type_declaration
+            (identifier)))
+        (const_literal
+          (int_literal)))
+      (preproc_elifdef
+        (identifier)
+        (global_constant_declaration
+          (variable_identifier_declaration
+            (identifier)
+            (type_declaration
+              (identifier)))
+          (const_literal
+            (int_literal)))
+        (preproc_elif
+          (preproc_arg)
+          (line_comment)
+          (global_constant_declaration
+            (variable_identifier_declaration
+              (identifier)
+              (type_declaration
+                (identifier)))
+            (const_literal
+              (int_literal)))
+          (preproc_else
+            (global_constant_declaration
+              (variable_identifier_declaration
+                (identifier)
+                (type_declaration
+                  (identifier)))
+              (const_literal
+                (int_literal))))))))
+  (preproc_if
+    (preproc_arg)
+    (global_variable_declaration
+      (variable_declaration
+        (variable_qualifier
+          (address_space
+            (identifier)))
+        (variable_identifier_declaration
+          (identifier)
+          (type_declaration
+            (identifier)))))))
+
+================================================================================
+Conditionals in expressions, parameter lists and if chains
+================================================================================
+
+fn f(
+#ifdef INSTANCED
+    @builtin(instance_index) instance: u32,
+#endif
+    x: f32,
+) -> f32 {
+    var color = x
+#ifdef VERTEX_COLORS
+        * 2.0
+#endif
+        ;
+#ifdef BLEND
+    if color > 1.0 {
+        color = 1.0;
+    }
+#else
+    color = 0.0;
+#endif
+    return color;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (preprocessor_directive)
+    (parameter_list
+      (parameter
+        (attribute
+          (identifier)
+          (identifier))
+        (variable_identifier_declaration
+          (identifier)
+          (type_declaration
+            (identifier))))
+      (preprocessor_directive)
+      (parameter
+        (variable_identifier_declaration
+          (identifier)
+          (type_declaration
+            (identifier)))))
+    (function_return_type_declaration
+      (type_declaration
+        (identifier)))
+    (compound_statement
+      (variable_statement
+        (variable_declaration
+          (identifier))
+        (binary_expression
+          (identifier)
+          (preprocessor_directive)
+          (const_literal
+            (float_literal))))
+      (preprocessor_directive)
+      (preproc_ifdef
+        (identifier)
+        (if_statement
+          (binary_expression
+            (identifier)
+            (const_literal
+              (float_literal)))
+          (compound_statement
+            (assignment_statement
+              (lhs_expression
+                (identifier))
+              (const_literal
+                (float_literal)))))
+        (preproc_else
+          (assignment_statement
+            (lhs_expression
+              (identifier))
+            (const_literal
+              (float_literal)))))
+      (return_statement
+        (identifier)))))
+
+================================================================================
+Else branch in a conditional, and ifdef of a number
+================================================================================
+
+fn f() {
+    if a {
+    }
+#ifdef MAY_DISCARD
+    else if b {
+        discard;
+    }
+#endif
+#ifdef 0
+    c = 1.0;
+#endif
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (compound_statement
+      (if_statement
+        (identifier)
+        (compound_statement))
+      (preproc_ifdef
+        (identifier)
+        (else_statement
+          (if_statement
+            (identifier)
+            (compound_statement
+              (discard_statement)))))
+      (preproc_ifdef
+        (int_literal)
+        (assignment_statement
+          (lhs_expression
+            (identifier))
+          (const_literal
+            (float_literal)))))))

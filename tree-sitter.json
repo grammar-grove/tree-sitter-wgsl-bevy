@@ -3,26 +3,27 @@
   "grammars": [
     {
       "name": "wgsl_bevy",
-      "title": "Bevy",
-      "scope": "source.bevy",
-      "camelcase": "WGSLBevy",
-      "class-name": "TreeSitterWGSLBevy",
-      "file-types": [
-        "wgsl"
-      ]
+      "camelcase": "WgslBevy",
+      "title": "WGSL Bevy",
+      "scope": "source.wgsl_bevy",
+      "path": ".",
+      "file-types": ["wgsl"],
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^wgsl_bevy$"
     }
   ],
   "metadata": {
-    "version": "0.1.4",
+    "version": "0.1.0",
     "license": "MIT",
-    "description": "Bevy grammar for tree-sitter",
+    "description": "WGSL with naga_oil (Bevy) preprocessor grammar for tree-sitter",
     "authors": [
       {
         "name": "Stephan Seitz"
       }
     ],
     "links": {
-      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-wgsl-bevy"
+      "repository": "https://github.com/grammar-grove/tree-sitter-wgsl-bevy"
     }
   }
 }

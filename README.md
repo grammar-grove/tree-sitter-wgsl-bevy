@@ -1,19 +1,51 @@
-tree-sitter-wgsl-bevy
-=====================
+# tree-sitter-wgsl-bevy
 
-[![CI][ci]](https://github.com/tree-sitter-grammars/tree-sitter-wgsl-bevy/actions/workflows/ci.yml)
-[![discord][discord]](https://discord.gg/w7nTvsVJhm)
-[![matrix][matrix]](https://matrix.to/#/#tree-sitter-chat:matrix.org)
-[![npm][npm]](https://www.npmjs.com/package/tree-sitter-wgsl-bevy)
-[![crates][crates]](https://crates.io/crates/tree-sitter-wgsl-bevy)
-[![pypi][pypi]](https://pypi.org/project/tree-sitter-wgsl-bevy)
+[![CI](https://github.com/grammar-grove/tree-sitter-wgsl-bevy/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-wgsl-bevy/actions/workflows/ci.yml)
 
-This is a extension of [tree-sitter-wgsl](https://github.com/szebniok/tree-sitter-wgsl) to support
-the [Bevy](https://bevyengine.org/) preprocessor.
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for WGSL with the
+[naga_oil](https://github.com/bevyengine/naga_oil) preprocessor that Bevy shaders use, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-[ci]: https://img.shields.io/github/actions/workflow/status/tree-sitter-grammars/tree-sitter-wgsl-bevy/ci.yml?logo=github&label=CI
-[discord]: https://img.shields.io/discord/1063097320771698699?logo=discord&label=discord
-[matrix]: https://img.shields.io/matrix/tree-sitter-chat%3Amatrix.org?logo=matrix&label=matrix
-[npm]: https://img.shields.io/npm/v/tree-sitter-wgsl-bevy?logo=npm
-[crates]: https://img.shields.io/crates/v/tree-sitter-wgsl-bevy?logo=rust
-[pypi]: https://img.shields.io/pypi/v/tree-sitter-wgsl-bevy?logo=pypi&logoColor=ffd242
+## Origin
+
+Forked from [tree-sitter-grammars/tree-sitter-wgsl-bevy](https://github.com/tree-sitter-grammars/tree-sitter-wgsl-bevy)
+and detached from its fork network. Upstream changes are merged in by hand; the
+[polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
+
+`grammar/wgsl.js` and `src/wgsl/scanner.c` are the WGSL grammar that this one extends, vendored from
+[grammar-grove/tree-sitter-wgsl](https://github.com/grammar-grove/tree-sitter-wgsl) by `mise run grammars:sync` in the
+polyrepo so that generating needs no packages. Do not edit them; change `grammar.js`. The queries start from the WGSL
+ones and are kept here.
+
+## Use
+
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Known limitations
+
+Conditionals and imports are nodes between declarations, statements and struct members. Elsewhere, such as in a
+parameter list or inside an expression, the directive lines are `preprocessor_directive` extras and both branches are
+parsed as code. A conditional that cuts through a construct can give an error; see the
+[issues](https://github.com/grammar-grove/tree-sitter-wgsl-bevy/issues).
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
+```
+
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
+
+## License
+
+[MIT](LICENSE), with the upstream authors' copyright retained. The preprocessor rules follow
+[tree-sitter-c](https://github.com/tree-sitter/tree-sitter-c) (MIT).
